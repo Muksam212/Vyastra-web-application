@@ -136,3 +136,8 @@ GitHub.sublime-settings
 !.vscode/launch.json 
 !.vscode/extensions.json 
 .history
+
+# Conda env / macOS / collected static
+.conda/
+.DS_Store
+staticfiles/

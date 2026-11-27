@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 
 from dotenv import load_dotenv
+import dj_database_url
 
 
 # ============================================================
@@ -21,7 +22,28 @@ SECRET_KEY = os.getenv("SECRET_KEY", "change-this-in-production")
 
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+]
+
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+
+if render_hostname:
+    ALLOWED_HOSTS.append(render_hostname)
+
+# Optional: extra hosts / custom domains, comma separated
+# e.g. EXTRA_ALLOWED_HOSTS=vystra.com,www.vystra.com
+ALLOWED_HOSTS += [
+    h.strip()
+    for h in os.getenv("EXTRA_ALLOWED_HOSTS", "").split(",")
+    if h.strip()
+]
+
+# Required for POST forms (login, checkout, admin) over HTTPS on Render
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{h}" for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1")
+]
 
 
 # ============================================================
@@ -55,6 +77,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -105,11 +128,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # ============================================================
 
+# Local development uses SQLite. On Render, DATABASE_URL (PostgreSQL) is
+# provided automatically, so that is used instead.
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 
@@ -183,6 +208,17 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 
 # ============================================================
 # Media Files
@@ -190,7 +226,9 @@ STATICFILES_DIRS = [
 
 MEDIA_URL = "media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
+# Point MEDIA_ROOT to a Render persistent disk mount path (e.g. /var/data/media)
+# if you attach one; otherwise uploads live in ./media (ephemeral on Render).
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
 
 
 # ============================================================
@@ -236,6 +274,17 @@ TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID")
 TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN")
 
 TWILIO_PHONE_NUMBER = os.getenv("TWILIO_PHONE_NUMBER")
+
+
+# ============================================================
+# Production Security (only when DEBUG is False)
+# ============================================================
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # ============================================================
