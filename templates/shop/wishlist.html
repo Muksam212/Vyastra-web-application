@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Wishlist | Vystra{% endblock %}
+{% block content %}
+<section class="page-hero compact"><div class="container"><p class="eyebrow">YOUR SAVED ITEMS</p><h1>My <span>Wishlist</span></h1><p>Keep your favourite fashion items ready for later.</p></div></section>
+<section class="section"><div class="container">
+    <div class="product-grid" id="wishlistGrid">
+        {% for item in wishlist_items %}
+            {% with product=item.product %}
+            <article class="product" id="wishlist-product-{{ product.slug }}" data-name="{{ product.name|lower }}" data-price="{{ product.price }}">
+                <button class="heart wishlist-toggle is-wishlisted" data-slug="{{ product.slug }}" type="button">♥</button>
+                <div class="product-img">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}{{ product.icon }}{% endif %}</div>
+                <div class="product-info"><small>{{ product.category|upper }}</small><h3>{{ product.name|lower }}</h3><p>{{ product.description }}</p><span class="price">£{{ product.price|intcomma }}</span><div class="product-actions"><a class="small-btn" href="{% url 'product_detail' product.slug %}">View</a><button type="button" class="small-btn add" onclick="addToCart('{{ product.slug }}')">Add to Cart</button></div></div>
+            </article>
+            {% endwith %}
+        {% empty %}<div class="empty-state" id="emptyWishlist"><h2>Your wishlist is empty</h2><p>Save products you love and find them here.</p><a class="btn primary" href="{% url 'products' %}">Browse Products</a></div>{% endfor %}
+    </div>
+</div></section>
+{% endblock %}

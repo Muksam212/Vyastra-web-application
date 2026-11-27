@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Vystra | Modern Shopping{% endblock %}{% block content %}<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <p class="eyebrow">WELCOME TO VYSTRA</p>
+            <h1>Shop smarter.<br><span>Live better.</span></h1>
+            <p class="hero-copy">Discover everyday fashion at great prices, delivered straight to your door. Simple
+                shopping with secure Cash on Delivery.</p>
+            <div class="hero-buttons"><a class="btn primary" href="{% url 'products' %}">Shop Now →</a><a
+                    class="btn ghost" href="{% url 'about' %}">Explore Vystra</a></div>
+            <div class="trust"><span>✓ Cash on Delivery</span><span>✓ Easy Returns</span><span>✓ Post Office
+                    Delivery</span></div>
+        </div>
+        <div class="hero-card">
+            <div class="orb"></div>
+            <div class="product-showcase">
+                <div class="mock-img">V</div>
+                <div><small>VYSTRA FASHION</small>
+                    <h3>Curated for you</h3>
+                    <p>Quality fashion. Better choices.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- For About us-->
+<section class="section">
+    <div class="container two-col">
+        <div>
+            <p class="eyebrow">OUR STORY</p>
+            <h2>Built around everyday needs.</h2>
+            <p>Vystra provides modern fashion in one clean shopping experience. Our goal is to remove unnecessary
+                complexity from online shopping.</p>
+            <p>From discovering a product to receiving it at your doorstep, every step is designed to be
+                straightforward.</p>
+        </div>
+        <div class="story-card"><strong>V</strong>
+            <h3>Simple by design.</h3>
+            <p>No complicated checkout. Choose Cash on Delivery and pay when your order arrives.</p>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">EXPLORE</p>
+                <h2>Shop by category</h2>
+            </div><a href="{% url 'products' %}">View all →</a>
+        </div>
+        <div class="categories"><a href="{% url 'products' %}?cat=Fashion" class="category fashion-category">
+                <div class="category-image">👕</div>
+                <div class="category-content">
+                    <p class="category-label">VYSTRA COLLECTION</p>
+                    <h3>Fashion</h3>
+                    <p>Discover modern styles, everyday essentials and timeless fashion pieces.</p><span
+                        class="category-link">Explore Fashion →</span>
+                </div>
+            </a></div>
+    </div>
+</section>
+<section class="section soft">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">CUSTOMER FAVOURITES</p>
+                <h2>Products</h2>
+            </div><a href="{% url 'products' %}">Browse products →</a>
+        </div>
+        <div class="product-grid">{% for product in products %}
+            {% include 'includes/product_card.html' %}{% empty %}<p>
+                No fashion products available yet.</p>{% endfor %}</div>
+    </div>
+</section>
+
+
+<!-- For trending-->
+ <section class="section soft">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">CUSTOMER FAVOURITES</p>
+                <h2>Trending</h2>
+            </div><a href="{% url 'products' %}">Browse products →</a>
+        </div>
+        <div class="product-grid">{% for product in trending_products %}
+            {% include 'includes/product_card.html' %}{% empty %}<p>
+                No fashion products available yet.</p>{% endfor %}</div>
+    </div>
+</section>
+
+
+
+<section class="section">
+    <h2 style="margin-left: 180px;"> Services</h2>
+    <div class="container benefits">
+        <div><span>📮</span>
+            <h3>Post Office Delivery</h3>
+            <p>Orders are dispatched through the Post Office and delivered to your provided address.</p>
+        </div>
+        <div><span>💵</span>
+            <h3>Cash on Delivery</h3>
+            <p>Pay when your order arrives. No online payment needed.</p>
+        </div>
+        <div><span>↩️</span>
+            <h3>Easy returns</h3>
+            <p>Simple support when something isn't right.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock content %}

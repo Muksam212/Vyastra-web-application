@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block title %}Contact | Vystra{% endblock %}{% block content %}<section
+    class="page-hero compact">
+    <div class="container">
+        <p class="eyebrow">GET IN TOUCH</p>
+        <h1>How can we <span>help?</span></h1>
+        <p>Have a question about an order, product or delivery? Send us a message.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container contact-grid">
+        <div class="contact-info">
+            <div><span>📧</span>
+                <h3>Email</h3>
+                <p>support@vystra.store</p>
+            </div>
+            <div><span>📞</span>
+                <h3>Phone</h3>
+                <p>+44 20 0000 0000</p>
+            </div>
+            <div><span>🕘</span>
+                <h3>Support hours</h3>
+                <p>Mon–Sat · 9:00–18:00</p>
+            </div>
+        </div>
+        <form class="form-card" id="contactForm" method = "POST">
+          
+            {% csrf_token %}
+            <h2>Send a message</h2>
+            <label>Name<input required name="name" placeholder="Your name">
+            </label><label>Email<input required type="email" name="email"placeholder="you@example.com">
+            </label><label>Message<textarea required name="message" rows="6" placeholder="How can we help?"></textarea></label><button class="btn primary" type="submit">Send
+                Message →</button>
+        </form>
+    </div>
+</section>{% endblock %}

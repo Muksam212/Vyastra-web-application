@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ product.name }} | Vystra{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container two-col">
+        <div class="product-img" style="min-height:360px;display:grid;place-items:center;font-size:100px">
+            {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}{{ product.icon }}{% endif %}
+        </div>
+        <div>
+            <p class="eyebrow">{{ product.category|upper }}</p>
+            <h1>{{ product.name }}</h1>
+            <p>{{ product.description }}</p>
+            <h2>£{{ product.price|intcomma }}</h2>
+            <p>💵 Cash on Delivery available</p>
+            <button class="heart detail-heart wishlist-toggle {% if is_wishlisted %}is-wishlisted{% endif %}" data-slug="{{ product.slug }}" type="button">
+            </button>
+            <div class="size-control">
+                <label for="productSize"><strong>Size</strong></label>
+                <select id="productSize" class="size-select" aria-label="Choose clothing size">
+                    <option value="S" selected>Small</option><option value="M">Medium</option><option value="L">Large</option>
+                </select>
+            </div>
+            <button class="btn primary" type="button" onclick="addToCart('{{ product.slug }}', document.getElementById('productSize').value)">Add to Cart</button>
+        </div>
+    </div>
+</section>
+{% endblock %}

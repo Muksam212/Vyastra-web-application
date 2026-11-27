@@ -1,0 +1,140 @@
+import stripe
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
+from django.shortcuts import redirect, render
+
+
+stripe.api_key = settings.STRIPE_SECRET_KEY
+
+
+@login_required
+def checkout(request):
+
+    if request.method == 'POST':
+
+        name = request.POST.get('name')
+        phone = request.POST.get('phone')
+        address = request.POST.get('address')
+        city = request.POST.get('city')
+        postcode = request.POST.get('postcode')
+
+        # Payment method selected by customer
+        payment_method = request.POST.get('payment_method')
+
+        # Customer email
+        customer_email = request.user.email
+
+        # ------------------------------------------------
+        # CASH ON DELIVERY
+        # ------------------------------------------------
+        if payment_method == 'cod':
+
+            send_mail(
+                subject='Vystra - Your COD Order Has Been Received',
+                message=f"""
+Hello {name},
+
+Thank you for your order with Vystra!
+
+Your Cash on Delivery order has been successfully received.
+
+Delivery Details:
+------------------
+Name: {name}
+Phone: {phone}
+Address: {address}
+City: {city}
+Postcode: {postcode}
+
+Payment Method:
+Cash on Delivery
+
+Please keep the payment ready when your order is delivered.
+
+Thank you for shopping with Vystra!
+
+Best regards,
+Vystra Team
+                """,
+                from_email=None,
+                recipient_list=[customer_email],
+                fail_silently=False,
+            )
+
+            messages.success(
+                request,
+                'Your COD order has been placed successfully. '
+                'A confirmation email has been sent.'
+            )
+
+            return redirect('checkout')
+
+
+        # ------------------------------------------------
+        # STRIPE
+        # ------------------------------------------------
+        elif payment_method == 'stripe':
+
+            # Create Stripe Checkout Session
+            session = stripe.checkout.Session.create(
+
+                payment_method_types=['card'],
+
+                mode='payment',
+
+                customer_email=customer_email,
+
+                line_items=[
+                    {
+                        'price_data': {
+                            'currency': 'gbp',
+
+                            'product_data': {
+                                'name': 'Vystra Order',
+                            },
+
+                            # Replace this with your actual cart total
+                            'unit_amount': 1000,
+                        },
+
+                        'quantity': 1,
+                    }
+                ],
+
+                metadata={
+                    'name': name,
+                    'phone': phone,
+                    'address': address,
+                    'city': city,
+                    'postcode': postcode,
+                    'user_id': request.user.id,
+                },
+
+                success_url=request.build_absolute_uri(
+                    '/payment-success/'
+                ) + '?session_id={CHECKOUT_SESSION_ID}',
+
+                cancel_url=request.build_absolute_uri(
+                    '/checkout/'
+                ),
+            )
+
+            return redirect(session.url)
+
+
+        # ------------------------------------------------
+        # INVALID PAYMENT METHOD
+        # ------------------------------------------------
+        else:
+
+            messages.error(
+                request,
+                'Please select a valid payment method.'
+            )
+
+            return redirect('checkout')
+
+    return render(request, 'shop/checkout.html')

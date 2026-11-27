@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Order Confirmed | Vystra{% endblock %}{% block content %}<section
+    class="section" style="min-height:80vh;display:grid;place-items:center">
+    <div class="container" style="text-align:center;max-width:650px">
+        <div style="font-size:80px">✓</div>
+        <p class="eyebrow">ORDER CONFIRMED</p>
+        <h1>Thank you for<br><span>shopping Vystra.</span></h1>
+        <p>Your order has been placed successfully. Payment method: <b>Cash on Delivery</b>.</p>
+        <div class="form-card" id="orderBox"></div><a class="btn primary" href="{% url 'products' %}">Continue Shopping
+            →</a>
+    </div>
+</section>{% endblock %}{% block extra_js %}
+<script>const o = JSON.parse(localStorage.getItem('vystraLastOrder') || '{}'); document.querySelector('#orderBox').innerHTML = '<h3>Order ID: ' + (o.order || 'VYS-ORDER') + '</h3><p>Customer: ' + (o.name || 'Customer') + '</p><p>Total: <b>£' + Number(o.total || 0).toFixed(2) + '</b></p><p>💵 Pay in cash when your order is delivered.</p>';</script>
+{% endblock %}

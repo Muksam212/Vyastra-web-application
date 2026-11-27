@@ -1,0 +1,697 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Order Confirmed | Vystra{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <!-- Success Header -->
+         
+
+        {% if order %}
+
+        <!-- Orders Card -->
+        <div class="orders-card">
+
+            <div class="orders-card-header">
+
+                <div>
+                    <h2>Your Order</h2>
+                    <p>
+                        Here are the details of your recent order.
+                    </p>
+                </div>
+
+                <span class="order-count">
+                    {{ order|length }} Order{{ order|length|pluralize }}
+                </span>
+
+            </div>
+
+
+            <!-- Responsive Table -->
+            <div class="table-wrapper">
+
+                <table class="orders-table">
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Payment Status</th>
+                            <th>Order Status</th>
+                            <th>Order Date</th>
+                            <th> Action </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order_item in order %}
+
+                        <tr>
+
+                            <!-- ID -->
+                              <td>
+                                <strong class="order-id">
+                                    #{{ order_item.id }}
+                                </strong>
+                            </td>
+
+                            <!-- Order ID -->
+                          
+
+                            <!-- Total -->
+                            <td>
+                                <strong class="order-total">
+                                    £{{ order_item.total_amount|intcomma }}
+                                </strong>
+                            </td>
+
+
+                            <!-- Payment Method -->
+                            <td>
+
+                                {% if order_item.payment_method == 'cod' %}
+
+                                    <span class="status-badge payment-cod">
+                                        💵 Cash on Delivery
+                                    </span>
+
+                                {% elif order_item.payment_method == 'stripe' %}
+
+                                    <span class="status-badge payment-stripe">
+                                        💳 Stripe
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge payment-other">
+                                        {{ order_item.get_payment_method_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Payment Status -->
+                            <td>
+
+                                {% if order_item.is_paid %}
+
+                                    <span class="status-badge status-paid">
+                                        ✓ Paid
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-pending">
+                                        ● Pending
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Order Status -->
+                            <td>
+
+                                {% if order_item.status == 'paid' %}
+
+                                    <span class="status-badge status-paid">
+                                        ✓ {{ order_item.get_status_display }}
+                                    </span>
+
+                                {% elif order_item.status == 'pending' %}
+
+                                    <span class="status-badge status-processing">
+                                        ● {{ order_item.get_status_display }}
+                                    </span>
+
+                                {% elif order_item.status == 'failed' %}
+
+                                    <span class="status-badge status-failed">
+                                        ✕ {{ order_item.get_status_display }}
+                                    </span>
+
+                                {% elif order_item.status == 'cancelled' %}
+
+                                    <span class="status-badge status-cancelled">
+                                        ✕ {{ order_item.get_status_display }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-default">
+                                        {{ order_item.get_status_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Order Date -->
+                            <td>
+                                <span class="date-text">
+                                    {{ order_item.created_at|date:"d M Y, g:i A" }}
+                                </span>
+                            </td>
+
+
+                           <td> <a href="{% url 'order-details' order_item.id %}" class="view-order-btn"> <span>View Order</span> <i class="fas fa-arrow-right"></i> </a> </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+
+                    <!-- Include the pagination-->
+                     
+
+                </table>
+
+            </div>
+
+
+
+            <!-- For the pagination-->
+
+            {% if order.has_other_pages %}
+    <div class="pagination">
+
+        {% if order.has_previous %}
+            <a href="?page={{ order.previous_page_number }}" class="page-btn">
+                ← Previous
+            </a>
+        {% endif %}
+
+        <div class="page-numbers">
+
+            {% for num in order.paginator.page_range %}
+
+                {% if order.number == num %}
+                    <span class="page-btn active">
+                        {{ num }}
+                    </span>
+                {% else %}
+                    <a href="?page={{ num }}" class="page-btn">
+                        {{ num }}
+                    </a>
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        {% if order.has_next %}
+            <a href="?page={{ order.next_page_number }}" class="page-btn">
+                Next →
+            </a>
+        {% endif %}
+
+    </div>
+{% endif %}
+
+
+
+
+
+        </div>
+
+
+        <!-- Bottom Actions -->
+        <div class="order-actions">
+
+            <a class="btn primary" href="{% url 'products' %}">
+                Continue Shopping →
+            </a>
+
+            <a class="btn secondary" href="{% url 'home' %}">
+                Back to Home
+            </a>
+
+        </div>
+
+
+        <!-- Helpful Message -->
+        <div class="order-info-box">
+
+            <span class="info-icon">ℹ</span>
+
+            <div>
+                <strong>Keep your order information safe</strong>
+
+                <p>
+                    You can use your Order ID to refer to this order
+                    when contacting us about delivery or payment.
+                </p>
+            </div>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="empty-orders">
+
+            <div class="empty-icon">
+                📦
+            </div>
+
+            <h2>No orders found</h2>
+
+            <p>
+                We couldn't find any orders associated with your account.
+            </p>
+
+            <a class="btn primary" href="{% url 'products' %}">
+                Start Shopping →
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<style>
+
+/* ================================
+   ORDER SUCCESS HEADER
+================================ */
+
+.order-success-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 35px;
+}
+
+.success-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dcfce7;
+    color: #16a34a;
+
+    font-size: 36px;
+    font-weight: 700;
+
+    flex-shrink: 0;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #16a34a;
+}
+
+.order-success-header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+.success-text {
+    margin: 8px 0 0;
+    color: #6b7280;
+}
+
+
+/* ================================
+   ORDERS CARD
+================================ */
+
+.orders-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.orders-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 24px 26px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.orders-card-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.orders-card-header p {
+    margin: 5px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.order-count {
+    padding: 7px 12px;
+    border-radius: 20px;
+
+    background: #f3f4f6;
+    color: #374151;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ================================
+   TABLE
+================================ */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.orders-table {
+    width: 100%;
+    min-width: 1250px;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+}
+
+.orders-table th {
+    padding: 15px 18px;
+
+    background: #f9fafb;
+
+    color: #6b7280;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .5px;
+
+    text-align: left;
+
+    white-space: nowrap;
+}
+
+.orders-table td {
+    padding: 18px;
+
+    border-top: 1px solid #f0f0f0;
+
+    vertical-align: middle;
+}
+
+.orders-table tbody tr {
+    transition: background .2s ease;
+}
+
+.orders-table tbody tr:hover {
+    background: #fafafa;
+}
+
+
+/* ================================
+   CUSTOMER
+================================ */
+
+.customer-info strong {
+    color: #111827;
+    white-space: nowrap;
+}
+
+.email-text {
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+.order-id {
+    color: #111827;
+}
+
+.order-total {
+    color: #111827;
+    white-space: nowrap;
+}
+
+.date-text {
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+.row-number {
+    color: #9ca3af;
+    font-weight: 600;
+}
+
+
+/* ================================
+   STATUS BADGES
+================================ */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* Paid = Green */
+
+.status-paid {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+/* Pending Payment = Blue */
+
+.status-pending {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+
+/* Processing = Yellow */
+
+.status-processing {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+
+/* Failed = Red */
+
+.status-failed {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* Cancelled = Red */
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* Default */
+
+.status-default {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+
+/* ================================
+   PAYMENT METHODS
+================================ */
+
+.payment-cod {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.payment-stripe {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.payment-other {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+
+/* ================================
+   PAYMENT NOTE
+================================ */
+
+.payment-note {
+    display: block;
+
+    max-width: 240px;
+
+    color: #6b7280;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* ================================
+   ACTIONS
+================================ */
+
+.order-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 25px;
+}
+
+.order-actions .btn {
+    text-decoration: none;
+}
+
+
+/* ================================
+   INFORMATION BOX
+================================ */
+
+.order-info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    margin-top: 25px;
+    padding: 18px 20px;
+
+    background: #eff6ff;
+
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+
+    color: #1e40af;
+}
+
+.info-icon {
+    font-size: 18px;
+}
+
+.order-info-box strong {
+    font-size: 14px;
+}
+
+.order-info-box p {
+    margin: 4px 0 0;
+
+    color: #3b82f6;
+
+    font-size: 13px;
+}
+
+
+/* ================================
+   EMPTY STATE
+================================ */
+
+.empty-orders {
+    text-align: center;
+
+    padding: 70px 20px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+}
+
+.empty-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+}
+
+.empty-orders h2 {
+    margin-bottom: 8px;
+}
+
+.empty-orders p {
+    color: #6b7280;
+    margin-bottom: 25px;
+}
+
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width: 768px) {
+
+    .order-success-header {
+        align-items: flex-start;
+    }
+
+    .success-icon {
+        width: 55px;
+        height: 55px;
+
+        font-size: 28px;
+    }
+
+    .order-success-header h1 {
+        font-size: 25px;
+    }
+
+    .orders-card-header {
+        padding: 20px;
+    }
+
+    .order-actions {
+        flex-direction: column;
+    }
+
+    .order-actions .btn {
+        width: 100%;
+        text-align: center;
+    }
+
+}
+
+</style>
+
+{% endblock %}

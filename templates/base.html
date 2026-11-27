@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vystra | Modern Shopping{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">{% block css %}{% endblock css %}
+</head>
+
+<body data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}">{% include 'includes/navbar.html' %}<main>{% block content %}{% endblock %}</main>{% include 'includes/footer.html' %}{% include 'includes/cart_drawer.html'%}
+
+   
+<div id="toast"></div>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+    {% if messages %}
+    <script>document.addEventListener('DOMContentLoaded', function () { {% for message in messages %} showAlert('{{ message.tags|escapejs }}', '{{ message|escapejs }}'); {% endfor %} });</script>
+    {% endif %}{% block js %}{% endblock js %}
+</body>
+
+</html>

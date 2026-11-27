@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Register | Vystra{% endblock %}{% block content %}<section
+    class="auth-section">
+    <div class="auth-card">
+        <div class="auth-header">
+            <p class="eyebrow">JOIN VYSTRA</p>
+            <h1>Create your account</h1>
+            <p>Register to enjoy a simple shopping experience.</p>
+        </div>
+        <form method="post">{% csrf_token %}
+
+            {{ form.non_field_errors }}{% for field in form %}<div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}{% if field.help_text %}
+                <small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}
+                <p class="form-error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+                <button type="submit" class="btn primary full">Create Account →</button></form>
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+        </div>
+    </div>
+</section>{% endblock %}

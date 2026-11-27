@@ -1,0 +1,57 @@
+{% load humanize %}
+
+<article class="product"
+         data-name="{{ product.name|lower }}"
+         data-category="{{ product.category|default:'Fashion' }}"
+         data-price="{{ product.price }}">
+
+    <button
+        class="heart wishlist-toggle {% if product.id in wishlist_ids %}is-wishlisted{% endif %}"
+        data-slug="{{ product.slug }}"
+        type="button"
+        aria-label="Add to wishlist">
+
+        {% if product.id in wishlist_ids %}
+            ♥
+        {% else %}
+            ♡
+        {% endif %}
+
+    </button>
+
+    <div class="product-img">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            {{ product.icon }}
+        {% endif %}
+
+
+        
+    </div>
+
+    <div class="product-info">
+        <small>{{ product.category|upper }}</small>
+
+        <h3>{{ product.name|lower }}</h3>
+
+        <p>{{ product.description }}</p>
+
+        <span class="price">
+            £{{ product.price|intcomma }}
+        </span>
+
+        <div class="product-actions">
+            <a class="small-btn"
+               href="{% url 'product_detail' product.slug %}">
+                View
+            </a>
+
+            <button type="button"
+                    class="small-btn add"
+                    onclick="addToCart('{{ product.slug }}')">
+                Add to Cart
+            </button>
+        </div>
+    </div>
+</article>

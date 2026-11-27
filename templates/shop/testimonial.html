@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block title %}Testimonials | Vystra{% endblock title %}
+
+{% block content %}
+
+
+{% if request.user.is_authenticated and request.user.is_superuser %}
+<section class="section">
+    <div class="container">
+
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="eyebrow">CUSTOMER REVIEWS</p>
+            <h1>What Our Customers Say</h1>
+            <p>Real experiences from our valued customers.</p>
+        </div>
+
+        <div class="testimonial-wrapper">
+
+            <button class="testimonial-arrow prev" id="prevTestimonial" type="button">
+                &#10094;
+            </button>
+
+            <div class="testimonials" id="testimonialContainer">
+
+                {% for object in user_testimonial %}
+
+                <div class="testimonial-card">
+
+                    <div class="testimonial-user">
+
+                        {% if object.photo %}
+                        <img 
+                            src="{{ object.photo.url }}"
+                            alt="{{ object.name }}"
+                            class="testimonial-photo"
+                        >
+                        {% endif %}
+
+                        <div>
+                            <h3>{{ object.name|upper }}</h3>
+
+                            {% if object.is_verified %}
+                                <span class="verification-badge verified">
+                                    ✓ Verified Customer
+                                </span>
+                            {% else %}
+                                <span class="verification-badge unverified">
+                                    ● Unverified Customer
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                     <!-- Rating -->
+                    <div class="testimonial-rating">
+
+                        {% for star in "12345" %}
+                            {% if forloop.counter <= object.rating %}
+                                <span class="star filled">★</span>
+                            {% else %}
+                                <span class="star">☆</span>
+                            {% endif %}
+                        {% endfor %}
+
+                        <span class="rating-number">
+                            {{ object.rating }}/5
+                        </span>
+
+                    </div>
+
+
+                    <p class="testimonial-text">
+                        {{ object.description }}
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button class="testimonial-arrow next" id="nextTestimonial" type="button">
+                &#10095;
+            </button>
+
+        </div>
+
+        <!-- Dots -->
+        {% if user_testimonial|length > 3 %}
+        <div class="testimonial-dots" id="testimonialDots"></div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endif %}
+
+<style>
+
+.testimonial-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.testimonials {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.testimonial-card {
+    min-width: 0;
+}
+
+/* Arrow buttons */
+
+.testimonial-arrow {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: var(--primary-color, #111);
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    transition: 0.2s ease;
+}
+
+.testimonial-arrow:hover {
+    transform: scale(1.08);
+}
+
+.testimonial-arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Dots */
+
+.testimonial-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 25px;
+}
+
+.testimonial-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ccc;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.testimonial-dot.active {
+    background: #111;
+    transform: scale(1.2);
+}
+
+
+/* Tablet */
+
+@media (max-width: 900px) {
+
+    .testimonials {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .testimonials {
+        grid-template-columns: 1fr;
+    }
+
+    .testimonial-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const cards = document.querySelectorAll(".testimonial-card");
+    const prevButton = document.getElementById("prevTestimonial");
+    const nextButton = document.getElementById("nextTestimonial");
+    const dotsContainer = document.getElementById("testimonialDots");
+
+    if (!cards.length) return;
+
+    let currentPage = 0;
+
+    function getItemsPerPage() {
+
+        if (window.innerWidth <= 600) {
+            return 1;
+        }
+
+        if (window.innerWidth <= 900) {
+            return 2;
+        }
+
+        return 3;
+    }
+
+    function getTotalPages() {
+        return Math.ceil(cards.length / getItemsPerPage());
+    }
+
+    function showPage() {
+
+        const itemsPerPage = getItemsPerPage();
+        const totalPages = getTotalPages();
+
+        // Make every card invisible first
+        cards.forEach(card => {
+            card.style.display = "none";
+        });
+
+        // Show only cards for current page
+        const start = currentPage * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        for (let i = start; i < end && i < cards.length; i++) {
+            cards[i].style.display = "block";
+        }
+
+        // Disable arrows when needed
+        prevButton.disabled = currentPage === 0;
+        nextButton.disabled = currentPage === totalPages - 1;
+
+        // Create dots
+        if (dotsContainer) {
+
+            dotsContainer.innerHTML = "";
+
+            for (let i = 0; i < totalPages; i++) {
+
+                const dot = document.createElement("span");
+
+                dot.classList.add("testimonial-dot");
+
+                if (i === currentPage) {
+                    dot.classList.add("active");
+                }
+
+                dot.addEventListener("click", function () {
+                    currentPage = i;
+                    showPage();
+                });
+
+                dotsContainer.appendChild(dot);
+            }
+        }
+    }
+
+
+    nextButton.addEventListener("click", function () {
+
+        const totalPages = getTotalPages();
+
+        if (currentPage < totalPages - 1) {
+            currentPage++;
+            showPage();
+        }
+
+    });
+
+
+    prevButton.addEventListener("click", function () {
+
+        if (currentPage > 0) {
+            currentPage--;
+            showPage();
+        }
+
+    });
+
+
+    window.addEventListener("resize", function () {
+
+        const totalPages = getTotalPages();
+
+        if (currentPage >= totalPages) {
+            currentPage = totalPages - 1;
+        }
+
+        showPage();
+
+    });
+
+
+    showPage();
+
+});
+
+</script>
+
+{% endblock content %}

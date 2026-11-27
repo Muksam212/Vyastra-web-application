@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Products | Vystra{% endblock %}
+
+{% block content %}
+
+<section class="page-hero compact">
+    <div class="container">
+        <p class="eyebrow">VYSTRA FASHION STORE</p>
+        <h1>Find your <span>next favourite.</span></h1>
+        <p>Browse our fashion collection and pay safely with Cash on Delivery.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+
+        <div class="shop-tools">
+
+            <div class="search">
+                <span>⌕</span>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search products..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="chips" id="chips">
+                <button class="chip active" data-cat="All">All</button>
+                <button class="chip" data-cat="Fashion">Fashion</button>
+            </div>
+
+            <select id="sortSelect">
+                <option value="default">Sort: Featured</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+            </select>
+
+        </div>
+
+        <div class="product-grid" id="productGrid">
+
+            {% for product in products %}
+                {% include 'includes/product_card.html' %}
+            {% empty %}
+                <p>No fashion products available yet.</p>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+
+<div class="modal" id="productModal">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose">×</button>
+        <div id="modalContent"></div>
+    </div>
+</div>
+{% endblock %}

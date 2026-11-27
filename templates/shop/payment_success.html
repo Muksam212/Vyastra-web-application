@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Payment Successful | Vystra
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="form-card">
+
+            <p class="eyebrow">
+                PAYMENT SUCCESSFUL
+            </p>
+
+            <h1>
+                Thank you, {{ name }}!
+            </h1>
+
+            <p>
+                Your payment has been successfully completed.
+            </p>
+
+            <hr>
+
+            <p>
+                <strong>Order ID:</strong>
+                #{{ order.id }}
+            </p>
+
+            <p>
+                <strong>Total:</strong>
+                £{{ total_amount|floatformat:2 }}
+            </p>
+
+            <p>
+                <strong>Payment Method:</strong>
+                Stripe
+            </p>
+
+            <p>
+                <strong>Payment Status:</strong>
+                Paid
+            </p>
+
+            <br>
+
+            <a href="{% url 'checkout' %}" class="btn">
+                Continue Shopping
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

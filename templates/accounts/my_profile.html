@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Vystra{% endblock title %}
+
+{% block content %}
+
+<style>
+    .profile-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 40px 20px 70px;
+    }
+
+    /* Profile Header */
+    .profile-header {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #111827, #374151);
+        color: white;
+        border-radius: 22px;
+        padding: 38px;
+        margin-bottom: 25px;
+    }
+
+    .profile-header::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        right: -70px;
+        top: -80px;
+    }
+
+    .profile-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+    }
+
+    .profile-user {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: white;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: 700;
+        flex-shrink: 0;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+    }
+
+    .profile-user h1 {
+        margin: 0 0 7px;
+        font-size: 28px;
+    }
+
+    .profile-user p {
+        margin: 0;
+        opacity: 0.8;
+    }
+
+    .profile-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 12px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.12);
+        font-size: 13px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4ade80;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .profile-btn {
+        border: 1px solid rgba(255,255,255,0.25);
+        background: rgba(255,255,255,0.1);
+        color: white;
+        padding: 11px 17px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: 0.2s ease;
+    }
+
+    .profile-btn:hover {
+        background: white;
+        color: #111827;
+    }
+
+    /* Stats */
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 22px;
+        transition: 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-size: 25px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    /* Main Grid */
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 0.8fr;
+        gap: 25px;
+    }
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 26px;
+        margin-bottom: 25px;
+    }
+
+    .profile-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .profile-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .profile-card-header h2 {
+        margin: 0;
+        font-size: 19px;
+        color: #111827;
+    }
+
+    .edit-link {
+        color: #111827;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .edit-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Information */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .info-label {
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .info-value {
+        color: #111827;
+        font-weight: 500;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    /* Quick Links */
+    .quick-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+        text-decoration: none;
+        color: #111827;
+        transition: 0.2s ease;
+    }
+
+    .quick-link:last-child {
+        border-bottom: none;
+    }
+
+    .quick-link:hover {
+        padding-left: 5px;
+    }
+
+    .quick-link-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .quick-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+    }
+
+    .quick-link-title {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .quick-link-subtitle {
+        color: #6b7280;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .arrow {
+        color: #9ca3af;
+        font-size: 18px;
+    }
+
+    /* Mobile */
+    @media (max-width: 750px) {
+
+        .profile-page {
+            padding: 25px 15px 50px;
+        }
+
+        .profile-header {
+            padding: 25px 20px;
+        }
+
+        .profile-header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .profile-user {
+            align-items: flex-start;
+        }
+
+        .profile-avatar {
+            width: 70px;
+            height: 70px;
+            font-size: 24px;
+        }
+
+        .profile-user h1 {
+            font-size: 23px;
+        }
+
+        .profile-actions {
+            width: 100%;
+        }
+
+        .profile-btn {
+            flex: 1;
+            text-align: center;
+        }
+
+        .profile-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="profile-page">
+
+```
+<!-- Profile Header -->
+<div class="profile-header">
+
+    <div class="profile-header-content">
+
+        <div class="profile-user">
+
+            <div class="profile-avatar">
+                {{ request.user.first_name|default:request.user.username|first|upper }}
+            </div>
+
+            <div>
+                <h1>
+                    {% if request.user.first_name %}
+                        {{ request.user.first_name }}
+                        {% if request.user.last_name %}
+                            {{ request.user.last_name }}
+                        {% endif %}
+                    {% else %}
+                        {{ request.user.username }}
+                    {% endif %}
+                </h1>
+
+                <p>{{ request.user.email }}</p>
+
+                <div class="profile-status">
+                    <span class="status-dot"></span>
+                    Active Customer
+                </div>
+            </div>
+
+        </div>
+
+       
+
+    </div>
+
+</div>
+
+
+<!-- Statistics -->
+<div class="profile-stats">
+
+    <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+
+        <div class="stat-value">
+            {{ request.user.order_set.count }}
+        </div>
+    </div>
+
+
+    <div class="stat-card">
+        <div class="stat-label">Account Status</div>
+
+        <div class="stat-value" style="font-size: 20px;">
+            Active
+        </div>
+    </div>
+
+
+    <div class="stat-card">
+        <div class="stat-label">Member Since</div>
+
+        <div class="stat-value" style="font-size: 18px;">
+            {{ request.user.date_joined|date:"M Y" }}
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Content -->
+<div class="profile-grid">
+
+    <!-- Personal Information -->
+    <div>
+
+        <div class="profile-card">
+
+            <div class="profile-card-header">
+                <h2>Personal Information</h2>
+
+                <a href="#" class="edit-link">
+                    Edit
+                </a>
+            </div>
+
+
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <span class="info-value">
+                    {{ request.user.username }}
+                </span>
+            </div>
+
+
+            <div class="info-row">
+                <span class="info-label">First Name</span>
+                <span class="info-value">
+                    {{ request.user.first_name|default:"Not provided" }}
+                </span>
+            </div>
+
+
+            <div class="info-row">
+                <span class="info-label">Last Name</span>
+                <span class="info-value">
+                    {{ request.user.last_name|default:"Not provided" }}
+                </span>
+            </div>
+
+
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value">
+                    {{ request.user.email }}
+                </span>
+            </div>
+
+
+            <div class="info-row">
+                <span class="info-label">Member Since</span>
+                <span class="info-value">
+                    {{ request.user.date_joined|date:"d M Y" }}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+{% endblock content %}

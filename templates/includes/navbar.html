@@ -1,0 +1,166 @@
+<header class="header">
+    <div class="container nav">
+
+        <a class="logo" href="{% url 'home' %}">
+            VY<span>STRA</span>
+        </a>
+
+        <button class="menu-btn" id="menuBtn" type="button">☰</button>
+
+        <nav id="navLinks">
+
+            <div class="nav-main-links">
+
+                <a href="{% url 'home' %}"
+                    class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    Home
+                </a>
+
+                <a href="{% url 'about' %}"
+                    class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                    About
+                </a>
+
+                <a href="{% url 'services' %}"
+                    class="{% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+                    Services
+                </a>
+
+                <a href="{% url 'products' %}"
+                    class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
+                    Products
+                </a>
+
+                {% if request.user.is_superuser %}
+
+                <a href="{% url 'testimonial' %}"
+                    class="{% if request.resolver_match.url_name == 'testimonial' %}active{% endif %}">
+                    Testimonials
+                </a>
+
+                {% endif %}
+                <a href="{% url 'contact' %}"
+                    class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
+                    Contact
+                </a>
+
+            </div>
+
+            <div class="nav-right-actions">
+
+                {% if user.is_authenticated %}
+
+                <!-- Wishlist -->
+                <a class="nav-icon-link {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}"
+                    href="{% url 'wishlist' %}"
+                    aria-label="Wishlist">
+
+                    ♡
+                    <span>Wishlist</span>
+                    <b id="wishlistCount">
+                        {{ user.wishlist_items.count }}
+                    </b>
+
+                </a>
+
+
+            
+                <!-- Cart -->
+                <button id="cartBtn"
+                    class="cart-btn nav-icon-link"
+                    type="button"
+                    aria-label="Cart">
+
+                    🛒
+                    <span>Cart</span>
+                    <b id="cartCount">0</b>
+
+                </button>
+
+
+                <!-- Profile Dropdown -->
+                <div class="profile-dropdown">
+
+                    <button type="button"
+                        class="profile-dropdown-btn">
+
+                        <span>
+                            Hi, {{ user.first_name|default:user.username }}
+                        </span>
+
+                        <span class="dropdown-arrow">
+                            ▾
+                        </span>
+
+                    </button>
+
+
+                    <div class="profile-dropdown-menu">
+
+                        <!-- Profile -->
+                        <a href="{% url 'profile' %}">
+                            👤
+                            <span>My Profile</span>
+                        </a>
+
+
+                        <!-- Orders -->
+                        <a href="{% url 'my-order' %}">
+                            📦
+                            <span>My Orders</span>
+                        </a>
+
+
+                        <!-- Logout -->
+                        <form method="post"
+                            action="{% url 'logout' %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit">
+                                🚪
+                                <span>Logout</span>
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <!-- Wishlist -->
+                <a class="nav-icon-link"
+                    href="{% url 'login' %}">
+                    ♡
+                    <span>Wishlist</span>
+                </a>
+
+
+                <!-- Cart -->
+                <button id="cartBtn"
+                    class="cart-btn nav-icon-link"
+                    type="button">
+
+                    🛒
+                    <span>Cart</span>
+                    <b id="cartCount">0</b>
+
+                </button>
+
+
+                <!-- Login -->
+                <a href="{% url 'login' %}"
+                    class="auth-link login-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">
+                    Login
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+    </div>
+</header>

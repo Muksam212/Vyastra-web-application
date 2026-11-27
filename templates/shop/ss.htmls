@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed | Vystra{% endblock %}
+
+{% block content %}
+
+<section class="section" style="min-height:80vh;display:grid;place-items:center">
+
+    <div class="container" style="text-align:center;max-width:700px">
+
+        <div style="font-size:80px">✓</div>
+
+        <p class="eyebrow">ORDER CONFIRMED</p>
+
+        <h1>
+            Thank you for<br>
+            <span>shopping Vystra.</span>
+        </h1>
+
+        <p>
+            Your order has been placed successfully.
+        </p>
+
+        {% for order in order %}
+
+        <div class="form-card" style="margin-top:30px;">
+
+            <h3 style="margin-bottom:20px;">
+                Order #{{ order.id }}
+            </h3>
+
+            <table class="table table-bordered" tyle="width:100%; text-align:left; border-collapse:collapse;">
+
+                <tr>
+                    <th style="padding:12px;">Customer</th>
+                    <td style="padding:12px;">
+                        {{ order.user.get_full_name|default:order.user.username }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Email</th>
+                    <td style="padding:12px;">
+                        {{ order.user.email }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Order ID</th>
+                    <td style="padding:12px;">
+                        #{{ order.id }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Order Total</th>
+                    <td style="padding:12px;">
+                        £{{ order.total_amount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Payment Method</th>
+                    <td style="padding:12px;">
+                        {{ order.get_payment_method_display }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Payment Status</th>
+                    <td style="padding:12px;">
+                        {% if order.is_paid %}
+                            Paid
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Order Status</th>
+                    <td style="padding:12px;">
+                        {{ order.get_status_display }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th style="padding:12px;">Ordered On</th>
+                    <td style="padding:12px;">
+                        {{ order.created_at|date:"d M Y, H:i" }}
+                    </td>
+                </tr>
+
+                {% if order.payment_method == 'cod' %}
+                <tr>
+                    <th style="padding:12px;">Payment Note</th>
+                    <td style="padding:12px;">
+                        💵 Pay in cash when your order is delivered.
+                    </td>
+                </tr>
+                {% elif order.payment_method == 'stripe' %}
+                <tr>
+                    <th style="padding:12px;">Payment Note</th>
+                    <td style="padding:12px;">
+                        💳 Payment processed through Stripe.
+                    </td>
+                </tr>
+                {% endif %}
+
+            </table>
+
+        </div>
+
+        {% endfor %}
+
+        <a class="btn primary" href="{% url 'products' %}" style="margin-top:20px;">
+            Continue Shopping →
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+{% if order %}
+        <div class="order-success-header">
+
+            <div class="success-icon">
+                ✓
+            </div>
+
+            <div>
+                <p class="eyebrow">ORDER CONFIRMED</p>
+
+                <h1>Thank you for your order!</h1>
+
+                <p class="success-text">
+                    Your order has been placed successfully.
+                    You can find your order details below.
+                </p>
+            </div>
+
+        </div>
+        {% endif %}

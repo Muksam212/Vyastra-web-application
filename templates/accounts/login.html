@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Login | Vystra{% endblock %}
+{% block content %}
+<section class="auth-section"><div class="auth-card">
+    <div class="auth-header"><p class="eyebrow">WELCOME BACK</p><h1>Login to Vystra</h1><p>Sign in to continue shopping.</p></div>
+    <form method="post">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-group"><label for="id_username">Username</label>{{ form.username }}{{ form.username.errors }}</div>
+        <div class="form-group"><label for="id_password">Password</label>{{ form.password }}{{ form.password.errors }}</div>
+        <button type="submit" class="btn primary full">Login →</button>
+        <div class="forgot-link"><a href="{% url 'forgot-password' %}">Forgot Password?</a></div>
+    </form>
+    <div class="auth-footer"><p>Don't have an account? <a href="{% url 'register' %}">Create an account</a></p></div>
+</div></section>
+{% endblock %}

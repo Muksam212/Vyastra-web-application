@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Checkout | Vystra{% endblock %}
+
+{% block content %}
+<style>
+    /* Payment method picker: two options on one line */
+    .pay-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 8px 0 14px;
+    }
+
+    .form-card label.pay-option {
+        display: block;
+        position: relative;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    /* hide the native radio but keep it keyboard-accessible */
+    .form-card label.pay-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        pointer-events: none;
+    }
+
+    .pay-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 18px;
+        border: 1px solid #e5e5df;
+        border-radius: 14px;
+        background: #f7f7f2;
+        color: #171717;
+        font-weight: 600;
+        transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+    }
+
+    .pay-card .pay-icon {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    .pay-card .pay-dot {
+        margin-left: auto;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #c9c9c0;
+        background: #fff;
+        transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+    }
+
+    .pay-option:hover .pay-card {
+        border-color: #cfd9a0;
+    }
+
+    .pay-option input:checked+.pay-card {
+        background: #f0f4dc;
+        border-color: #b7cc6a;
+        box-shadow: 0 0 0 1px #b7cc6a;
+    }
+
+    .pay-option input:checked+.pay-card .pay-dot {
+        border-color: #171717;
+        background: #171717;
+        box-shadow: inset 0 0 0 3px #f0f4dc;
+    }
+
+    .pay-option input:focus-visible+.pay-card {
+        outline: 2px solid #171717;
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 380px) {
+        .pay-options {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="section checkout">
+    <div class="container checkout-grid">
+        <form class="form-card" id="checkoutForm" method="POST">
+            {% csrf_token %}
+            <p class="eyebrow">CHECKOUT</p>
+            <h2>Delivery details</h2>
+
+            <label>Full Name
+                <input required name="name" value="{{ user.get_full_name }}" placeholder="John Doe">
+            </label>
+            <label>Phone Number
+                <input required name="phone" type="tel" placeholder="+44 7...">
+            </label>
+            <label>Delivery Address
+                <textarea required name="address" rows="3" placeholder="House number, street, area"></textarea>
+            </label>
+
+            <div class="form-row">
+                <label>City
+                    <input required name="city" placeholder="London">
+                </label>
+                <label>Postcode
+                    <input required name="postcode" placeholder="E16 2RD">
+                </label>
+            </div>
+
+            <!-- Payment method: COD or Stripe, side by side -->
+            <p class="pay-heading"><strong>Payment</strong></p>
+            <div class="pay-options" role="radiogroup" aria-label="Payment method">
+                <label class="pay-option">
+                    <input type="radio" name="payment_method" value="cod" checked>
+                    <span class="pay-card">
+                        <span class="pay-icon">💵</span>
+                        <span>Cash on Delivery</span>
+                        <span class="pay-dot"></span>
+                    </span>
+                </label>
+
+                <label class="pay-option">
+                    <input type="radio" name="payment_method" value="stripe">
+                    <span class="pay-card">
+                        <span class="pay-icon">💳</span>
+                        <span>Pay online (Stripe)</span>
+                        <span class="pay-dot"></span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="payment">
+                <strong id="paymentTitle">💵 Cash on Delivery</strong>
+                <p id="paymentNote">Pay in cash when your order is delivered. No online payment required.</p>
+            </div>
+
+            <button class="btn primary full" type="submit" id="submitBtn">Place COD Order →</button>
+        </form>
+
+        <div class="order-summary">
+            <p class="eyebrow">ORDER SUMMARY</p>
+            <h2>Your items</h2>
+            <div id="checkoutItems"></div>
+            <div class="summary-total"><span>Total</span><strong id="checkoutTotal">£0.00</strong></div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (function () {
+        var copy = {
+            cod: {
+                title: '💵 Cash on Delivery',
+                note: 'Pay in cash when your order is delivered. No online payment required.',
+                button: 'Place COD Order →'
+            },
+            stripe: {
+                title: '💳 Pay online with Stripe',
+                note: 'You will be taken to Stripe\u2019s secure page to pay by card. Your card details are never stored on our site.',
+                button: 'Pay with Stripe →'
+            }
+        };
+
+        var radios = document.querySelectorAll('input[name="payment_method"]');
+        var title = document.getElementById('paymentTitle');
+        var note = document.getElementById('paymentNote');
+        var button = document.getElementById('submitBtn');
+
+        function update() {
+            var selected = document.querySelector('input[name="payment_method"]:checked').value;
+            title.textContent = copy[selected].title;
+            note.textContent = copy[selected].note;
+            button.textContent = copy[selected].button;
+        }
+
+        radios.forEach(function (r) { r.addEventListener('change', update); });
+        update();
+    })();
+</script>
+{% endblock %}
